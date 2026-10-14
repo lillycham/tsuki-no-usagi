@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>月の兎 The Rabbit in the Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<style>
+/* Layout: a night sky (or a daytime sky) with the moon as the one big object;
+   the name of the night set vertically beside it, the lunar month as a strip of small moons below. */
+:root {
+  --sky-top: #a9c6e2;
+  --sky-bot: #e6eff6;
+  --ink: #17223b;
+  --muted: #4c5c7b;
+  --rule: rgba(23, 34, 59, .16);
+  --chip: rgba(255, 255, 255, .45);
+  --trace: #363b8c;
+  --halo: rgba(255, 255, 255, 0);
+  --star-o: 0;
+  --moon-lit: 250 251 253;
+  --earth: 0 0 0;
+  --earth-k: 0;
+  --day: 1;
+  --f-display: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+  --f-label: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --lit: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky-top: #060a1d; --sky-bot: #19224c; --ink: #ede7d5; --muted: #9ba3c6;
+    --rule: rgba(237, 231, 213, .15); --chip: rgba(237, 231, 213, .05); --trace: #e7c676;
+    --halo: rgba(246, 238, 216, .16); --star-o: 1;
+    --moon-lit: 246 238 216; --earth: 96 110 170; --earth-k: .55; --day: 0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky-top: #060a1d; --sky-bot: #19224c; --ink: #ede7d5; --muted: #9ba3c6;
+  --rule: rgba(237, 231, 213, .15); --chip: rgba(237, 231, 213, .05); --trace: #e7c676;
+  --halo: rgba(246, 238, 216, .16); --star-o: 1;
+  --moon-lit: 246 238 216; --earth: 96 110 170; --earth-k: .55; --day: 0;
+  color-scheme: dark;
+}
+
+html { background: var(--sky-bot); }
+body {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%) fixed, var(--sky-bot);
+  color: var(--ink);
+  font-family: var(--f-display);
+  font-size: 17px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: var(--star-o); transition: opacity .6s; z-index: 0; }
+
+.page {
+  position: relative; z-index: 1;
+  max-width: 1120px; margin: 0 auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+  padding-block: clamp(24px, 5vw, 56px) 40px;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr);
+  grid-template-areas: "text moon" "strip strip" "legend legend";
+  gap: clamp(24px, 4vw, 56px) clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+
+.text { grid-area: text; display: grid; gap: 22px; min-width: 0; }
+.eyebrow { margin: 0; font-family: var(--f-label); font-size: 13px; letter-spacing: .14em; color: var(--muted); }
+h1 { margin: 0; font-weight: 400; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.15; text-wrap: balance; letter-spacing: .01em; }
+.lede { margin: 0; max-width: 34em; color: var(--muted); }
+
+.night { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 22px; align-items: start; padding-top: 20px; border-top: 1px solid var(--rule); }
+.kanji {
+  grid-row: span 4;
+  margin: 0; writing-mode: vertical-rl; text-orientation: upright;
+  font-weight: 700; font-size: clamp(46px, 6.4vw, 76px); line-height: 1; letter-spacing: .06em;
+  min-height: 3.2em;
+}
+.date { margin: 0; font-family: var(--f-label); font-size: 13px; letter-spacing: .06em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.reading { margin: 0; font-size: 24px; font-style: italic; }
+.gloss { margin: 0; max-width: 30em; }
+.stats { margin: 10px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 2px 18px; font-family: var(--f-label); font-size: 14px; font-variant-numeric: tabular-nums; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; }
+
+.moon-col { grid-area: moon; display: grid; justify-items: center; gap: 18px; min-width: 0; }
+.stage { position: relative; width: 100%; max-width: 540px; aspect-ratio: 1; }
+.stage::before {
+  content: ""; position: absolute; inset: -14%; border-radius: 50%;
+  background: radial-gradient(circle, var(--halo) 0%, transparent 62%);
+  opacity: var(--lit); transition: opacity .4s; pointer-events: none;
+}
+#moon { position: absolute; inset: 0; width: 100%; height: 100%; }
+#trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#trace path, #trace circle { fill: none; stroke: var(--trace); stroke-width: 1.6; vector-effect: non-scaling-stroke; opacity: 0; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.6, 0, .2, 1), opacity .2s; }
+#trace text { fill: var(--trace); font-family: var(--f-display); font-size: .075px; text-anchor: middle; opacity: 0; transition: opacity .5s .9s; }
+#trace text.en { font-family: var(--f-label); font-size: .034px; letter-spacing: .01em; }
+.tracing #trace path, .tracing #trace circle { stroke-dashoffset: 0; opacity: 1; }
+.tracing #trace text { opacity: 1; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+button {
+  font: 500 14px/1 var(--f-label); color: var(--ink); background: var(--chip);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 10px 16px; cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+button:hover { border-color: var(--trace); }
+button:focus-visible { outline: 2px solid var(--trace); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--trace); color: var(--trace); }
+
+.strip-wrap { grid-area: strip; min-width: 0; }
+.strip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-family: var(--f-label); font-size: 13px; letter-spacing: .06em; color: var(--muted); }
+.strip { overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
+.strip ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(30, minmax(28px, 1fr)); gap: 3px; min-width: 700px; }
+.strip button {
+  width: 100%; display: grid; justify-items: center; gap: 5px; padding: 8px 0 7px; border-radius: 10px;
+  background: transparent; border-color: transparent; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted);
+}
+.strip button:hover { border-color: var(--rule); }
+.strip button[aria-current="date"] { border-color: var(--trace); color: var(--ink); background: var(--chip); }
+.strip canvas { width: 26px; height: 26px; }
+.strip .mark { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+.strip .named .mark { background: var(--trace); }
+
+.legend { grid-area: legend; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 56px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.legend h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
+.legend p { margin: 0 0 12px; max-width: 36em; }
+.legend .fine { font-family: var(--f-label); font-size: 13px; color: var(--muted); grid-column: 1 / -1; }
+
+@media (max-width: 820px) {
+  .page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "moon" "text" "strip" "legend"; }
+  .legend { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #trace path, #trace circle, #trace text, .stage::before, #stars { transition: none; }
+}
+</style>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<main class="page">
+  <section class="text">
+    <p class="eyebrow">月の兎 · TSUKI NO USAGI</p>
+    <h1>The Rabbit in the Moon</h1>
+    <p class="lede">Look at a full moon from Japan and its dark seas make a rabbit, pounding mochi in a mortar. This is the moon for the night you choose, shaded from its age, with the old name for each night of the lunar month.</p>
+
+    <div class="night" aria-live="polite">
+      <p class="kanji" id="kanji">十五夜</p>
+      <p class="date" id="date">&nbsp;</p>
+      <p class="reading" id="reading">&nbsp;</p>
+      <p class="gloss" id="gloss">&nbsp;</p>
+      <dl class="stats">
+        <dt>Moon age · 月齢</dt><dd id="age">–</dd>
+        <dt>Lit</dt><dd id="lit">–</dd>
+        <dt>Next full moon</dt><dd id="full">–</dd>
+        <dt>Next new moon</dt><dd id="new">–</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="moon-col" aria-label="The moon">
+    <div class="stage" id="stage">
+      <canvas id="moon" role="img" aria-label="The moon, shaded for the chosen night"></canvas>
+      <svg id="trace" viewBox="-1 -1 2 2" aria-hidden="true">
+        <circle pathLength="1" cx=".36" cy="-.11" r=".1"/>
+        <path pathLength="1" d="M .41 -.03 Q .56 .03 .63 .25"/>
+        <path pathLength="1" d="M .33 .0 Q .36 .18 .41 .37"/>
+        <path pathLength="1" d="M .28 -.18 C .22 -.38 .05 -.53 -.22 -.51 C -.46 -.49 -.52 -.30 -.39 -.20 C -.26 -.10 -.06 -.15 .05 -.21"/>
+        <path pathLength="1" d="M .03 -.23 L -.16 .2 M -.23 .16 L -.09 .24"/>
+        <path pathLength="1" d="M -.37 .27 L -.03 .27 L -.10 .5 L -.30 .5 Z"/>
+        <text x=".54" y="-.2">頭</text><text class="en" x=".54" y="-.15">head · Tranquillitatis</text>
+        <text x=".72" y=".36">耳</text><text class="en" x=".72" y=".41">ears · Fecunditatis, Nectaris</text>
+        <text x="-.16" y="-.62">体</text><text class="en" x="-.16" y="-.57">body · Serenitatis, Imbrium</text>
+        <text x=".06" y=".06">杵</text><text class="en" x=".06" y=".11">pestle</text>
+        <text x="-.2" y=".62">臼</text><text class="en" x="-.2" y=".67">mortar · Nubium</text>
+      </svg>
+    </div>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Previous night">‹ Night before</button>
+      <button id="tonight" type="button">Tonight</button>
+      <button id="next" type="button" aria-label="Next night">Night after ›</button>
+      <button id="traceBtn" type="button" aria-pressed="false">Trace the rabbit</button>
+    </div>
+  </section>
+
+  <section class="strip-wrap" aria-label="Nights of this lunar month">
+    <div class="strip-head"><span id="monthLabel">THIS LUNAR MONTH</span><span>Dots mark the nights with old names</span></div>
+    <div class="strip"><ol id="strip"></ol></div>
+  </section>
+
+  <section class="legend">
+    <div>
+      <h2>Why a rabbit</h2>
+      <p>In a Jātaka tale, a hare has nothing to give a hungry traveller, so it jumps into the fire to feed him. The traveller is the god Śakra. He saves the hare and draws it on the moon, so that everyone will remember it.</p>
+      <p>In China the rabbit pounds the elixir of immortality for Chang'e. In Japan it pounds mochi. One explanation is a pun: 望月 (mochizuki), the full moon, sounds like 餅つき (mochitsuki), pounding rice cakes. Some of the moon rabbits are said to have run away to Gensokyo.</p>
+    </div>
+    <div>
+      <h2>Waiting for the moon</h2>
+      <p>The moon rises about fifty minutes later each night. So after the full moon, the old names are about waiting: first you stand, then you sit, then you lie down, then it is deep in the night before the moon comes up.</p>
+      <p>The trace is one common way to see the rabbit. Every telling draws it a little differently, so turn on the trace near the full moon and decide for yourself.</p>
+    </div>
+    <p class="fine">Moon age comes from the mean synodic month of 29.53 days, so it can be off by about half a day. Nights are shown at 21:00 your time. The maria and craters (Tycho, Copernicus, Kepler, Aristarchus, Plato) are placed by hand.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const P = 29.530588853, DAY = 864e5;
+  const REF = Date.UTC(2000, 0, 6, 18, 14);
+  const ageAt = ms => { const a = ((ms - REF) / DAY) % P; return a < 0 ? a + P : a; };
+  const litFrac = age => (1 - Math.cos(2 * Math.PI * age / P)) / 2;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+
+  // ---- noise ----
+  function hash(x, y) {
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function vnoise(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, o) {
+    let s = 0, amp = .5, f = 1, norm = 0;
+    for (let i = 0; i < o; i++) { s += amp * vnoise(x * f, y * f); norm += amp; f *= 2.03; amp *= .5; }
+    return s / norm;
+  }
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function rand(seed) {
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---- the near side, by hand (x right, y down, radius 1) ----
+  const MARIA = [
+    [-.56, -.02, .30, .46, .8],   // Oceanus Procellarum
+    [-.26, -.42, .27, .22, 1],    // Imbrium
+    [.18, -.40, .16, .15, 1],     // Serenitatis
+    [.36, -.10, .20, .17, 1],     // Tranquillitatis
+    [.70, -.30, .11, .09, 1],     // Crisium
+    [.62, .12, .12, .17, .9],     // Fecunditatis
+    [.40, .30, .09, .09, .9],     // Nectaris
+    [-.20, .34, .17, .14, .85],   // Nubium
+    [-.52, .38, .09, .09, .9],    // Humorum
+    [-.05, -.72, .42, .07, .75],  // Frigoris
+    [.04, -.22, .08, .06, .8],    // Vaporum
+    [-.33, .14, .10, .08, .6],    // Cognitum
+    [-.38, -.08, .12, .09, .55]   // Insularum
+  ];
+  const RAYS = [[-.12, .72, .55, .10], [-.30, -.12, .30, .06], [-.60, -.10, .18, .04]]; // Tycho, Copernicus, Kepler
+  const NAMED = [[-.12, .72, .03, 1.6], [-.30, -.12, .034, 1.3], [-.60, -.10, .02, 1], [-.68, -.38, .012, 2.2], [-.10, -.78, .035, .4]];
+
+  function makeTexture(n) {
+    const alb = new Float32Array(n * n), edge = new Float32Array(n * n), nz = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) {
+      const y = (j + .5) / n * 2 - 1;
+      for (let i = 0; i < n; i++) {
+        const x = (i + .5) / n * 2 - 1, r = Math.hypot(x, y), k = j * n + i;
+        const e = Math.min(1, Math.max(0, (1 - r) * n * .5 + .5));
+        if (e <= 0) continue;
+        edge[k] = e;
+        nz[k] = Math.sqrt(Math.max(0, 1 - r * r));
+        let a = .80 + .16 * (fbm(x * 2.2 + 3.1, y * 2.2 + 7.7, 4) - .5) + .08 * (fbm(x * 11, y * 11, 3) - .5);
+        const wob = fbm(x * 4.5 + 11, y * 4.5 + 5, 4) - .5;
+        let m = 0;
+        for (const [cx, cy, rx, ry, s] of MARIA) {
+          const dx = (x - cx) / rx, dy = (y - cy) / ry;
+          const d = Math.sqrt(dx * dx + dy * dy) + .55 * wob;
+          m = Math.max(m, (1 - smooth(.7, 1.05, d)) * s);
+        }
+        a = a * (1 - .48 * m) + m * .05 * (fbm(x * 16 + 2, y * 16, 3) - .5);
+        for (const [cx, cy, len, str] of RAYS) {
+          const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+          const st = Math.pow(.5 + .5 * Math.sin(ang * 19 + 2.5 * Math.sin(ang * 5 + cx * 9)), 7) * .6
+                   + Math.pow(.5 + .5 * Math.sin(ang * 37 + 1.3), 12) * .4;
+          a += str * (st * Math.exp(-d / len) + .9 * Math.exp(-d / .035));
+        }
+        alb[k] = a;
+      }
+    }
+    const rnd = rand(7), craters = [];
+    for (let c = 0; c < 260; c++) {
+      let x, y;
+      do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; } while (x * x + y * y > .92);
+      craters.push([x, y, .006 + .045 * Math.pow(rnd(), 3), 1]);
+    }
+    craters.push(...NAMED);
+    for (const [cx, cy, cr, b] of craters) {
+      const lo = v => Math.max(0, Math.floor((v - cr * 1.3 + 1) / 2 * n));
+      const hi = v => Math.min(n - 1, Math.ceil((v + cr * 1.3 + 1) / 2 * n));
+      for (let j = lo(cy); j <= hi(cy); j++) {
+        const y = (j + .5) / n * 2 - 1;
+        for (let i = lo(cx); i <= hi(cx); i++) {
+          const k = j * n + i;
+          if (!edge[k]) continue;
+          const x = (i + .5) / n * 2 - 1, q = Math.hypot(x - cx, y - cy) / cr;
+          if (q > 1.3) continue;
+          if (q < .9) alb[k] *= .93 - .03 * (1 - q);
+          alb[k] += .08 * b * Math.max(0, 1 - Math.abs(q - 1) / .2);
+        }
+      }
+    }
+    return { n, alb, edge, nz };
+  }
+
+  // A smaller copy for the strip, sampled from the big one.
+  function sampleTexture(src, n) {
+    const alb = new Float32Array(n * n), edge = new Float32Array(n * n), nz = new Float32Array(n * n);
+    const f = src.n / n;
+    for (let j = 0; j < n; j++) {
+      const y = (j + .5) / n * 2 - 1;
+      for (let i = 0; i < n; i++) {
+        const x = (i + .5) / n * 2 - 1, r = Math.hypot(x, y), k = j * n + i;
+        const e = Math.min(1, Math.max(0, (1 - r) * n * .5 + .5));
+        if (e <= 0) continue;
+        edge[k] = e;
+        nz[k] = Math.sqrt(Math.max(0, 1 - r * r));
+        let s = 0, c = 0;
+        for (let b = 0; b < f; b += 2) for (let a = 0; a < f; a += 2) {
+          const si = Math.min(src.n - 1, Math.floor(i * f + a)), sj = Math.min(src.n - 1, Math.floor(j * f + b));
+          const sk = sj * src.n + si;
+          if (src.edge[sk]) { s += src.alb[sk]; c++; }
+        }
+        alb[k] = c ? s / c : .7;
+      }
+    }
+    return { n, alb, edge, nz };
+  }
+
+  let theme;
+  function readTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    const rgb = v => cs.getPropertyValue(v).trim().split(/\s+/).map(Number);
+    theme = {
+      lit: rgb('--moon-lit'), earth: rgb('--earth'),
+      earthK: parseFloat(cs.getPropertyValue('--earth-k')) || 0,
+      day: cs.getPropertyValue('--day').trim() === '1',
+      star: cs.getPropertyValue('--ink').trim()
+    };
+  }
+
+  function shade(tex, age, img) {
+    const { n, alb, edge, nz } = tex, d = img.data;
+    const th = 2 * Math.PI * age / P, sx = Math.sin(th), sz = -Math.cos(th);
+    const [Lr, Lg, Lb] = theme.lit, [Er, Eg, Eb] = theme.earth, ek = theme.earthK, day = theme.day;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const k = j * n + i, p = k * 4, e = edge[k];
+        if (!e) { d[p + 3] = 0; continue; }
+        const x = (i + .5) / n * 2 - 1, nd = x * sx + nz[k] * sz, t = smooth(-.012, .045, nd), a = alb[k];
+        const lit = a * (.32 + .68 * Math.pow(Math.max(nd, 0), .42));
+        if (day) {
+          d[p] = Lr * lit; d[p + 1] = Lg * lit; d[p + 2] = Lb * lit;
+          d[p + 3] = 255 * e * t * Math.min(1, lit * 1.1) * .94;
+        } else {
+          const s = ek * a * .32;
+          d[p] = Er * s + (Lr * lit - Er * s) * t;
+          d[p + 1] = Eg * s + (Lg * lit - Eg * s) * t;
+          d[p + 2] = Eb * s + (Lb * lit - Eb * s) * t;
+          d[p + 3] = 255 * e;
+        }
+      }
+    }
+  }
+
+  // ---- the big moon ----
+  const N = 560;
+  const big = makeTexture(N);
+  const small = sampleTexture(big, 52);
+  const off = document.createElement('canvas');
+  off.width = off.height = N;
+  const offCtx = off.getContext('2d');
+  const img = offCtx.createImageData(N, N);
+  const moon = $('#moon'), mctx = moon.getContext('2d');
+  let shownMs;
+
+  function sizeMoon() {
+    const w = Math.round(moon.clientWidth * (devicePixelRatio || 1));
+    if (w && moon.width !== w) { moon.width = moon.height = w; }
+  }
+  function drawMoon(age) {
+    shade(big, age, img);
+    offCtx.putImageData(img, 0, 0);
+    const w = moon.width;
+    mctx.clearRect(0, 0, w, w);
+    mctx.imageSmoothingQuality = 'high';
+    mctx.drawImage(off, 0, 0, w, w);
+    document.documentElement.style.setProperty('--lit', litFrac(age).toFixed(3));
+  }
+
+  // ---- stars ----
+  const sky = $('#stars'), sctx = sky.getContext('2d');
+  let stars = [];
+  function sizeSky() {
+    const dpr = devicePixelRatio || 1;
+    sky.width = innerWidth * dpr; sky.height = innerHeight * dpr;
+    const r = rand(3);
+    stars = Array.from({ length: Math.round(innerWidth * innerHeight / 4800) }, () => ({
+      x: r() * sky.width, y: r() * sky.height, s: (r() * r() * 1.3 + .35) * dpr, p: r() * 6.283, f: .3 + r() * 1.1
+    }));
+  }
+  function drawSky(t) {
+    if (!theme.day) {
+      sctx.clearRect(0, 0, sky.width, sky.height);
+      sctx.fillStyle = theme.star;
+      for (const st of stars) {
+        sctx.globalAlpha = reduce ? .7 : .45 + .45 * Math.sin(t / 1000 * st.f + st.p);
+        sctx.beginPath(); sctx.arc(st.x, st.y, st.s, 0, 6.283); sctx.fill();
+      }
+      sctx.globalAlpha = 1;
+    }
+    if (!reduce) requestAnimationFrame(drawSky);
+  }
+
+  // ---- names of the nights ----
+  const NAMES = {
+    1: ['新月', 'shingetsu', 'New moon. The old calendar began each month here, on 朔 (saku), with no moon to see.'],
+    2: ['二日月', 'futsukazuki', 'Second-day moon. A thread low in the west after sunset, if you can find it.'],
+    3: ['三日月', 'mikazuki', 'Third-day moon. The classic crescent, setting early in the evening.'],
+    10: ['十日夜', 'tōkanya', 'Tenth night. In eastern Japan, the tenth night of the tenth month was a harvest festival.'],
+    13: ['十三夜', 'jūsan’ya', 'Thirteenth night. In autumn, a second moon-viewing night, for a moon not quite full.'],
+    14: ['小望月', 'komochizuki', 'Little full moon. The night before.'],
+    15: ['十五夜', 'jūgoya', 'Fifteenth night: 望月 (mochizuki), the full moon of the old calendar.'],
+    16: ['十六夜', 'izayoi', 'Hesitating moon. It rises a little later than last night, as if it is reluctant.'],
+    17: ['立待月', 'tachimachizuki', 'Standing-waiting moon. Late enough that you stand outside and wait for it.'],
+    18: ['居待月', 'imachizuki', 'Sitting-waiting moon. Later still, so you sit down to wait.'],
+    19: ['寝待月', 'nemachizuki', 'Lying-down-waiting moon. You wait for it in bed.'],
+    20: ['更待月', 'fukemachizuki', 'Late-night-waiting moon. It rises deep in the night.'],
+    26: ['二十六夜', 'nijūrokuya', 'Twenty-sixth night. In Edo, people stayed up for this late crescent, hoping to see the Amida triad in its light.'],
+    30: ['晦', 'tsugomori', 'The moon hides: 月隠り. The last day of the lunar month.']
+  };
+  const Q1 = ['上弦の月', 'jōgen no tsuki', 'First quarter. A half moon, shaped like a strung bow, high in the south at sunset.'];
+  const Q3 = ['下弦の月', 'kagen no tsuki', 'Last quarter. The other half moon, rising around midnight.'];
+  const KD = '〇一二三四五六七八九';
+  const kanjiNum = n => n <= 10 ? (n === 10 ? '十' : KD[n]) : n < 20 ? '十' + KD[n - 10] : KD[Math.floor(n / 10)] + '十' + (n % 10 ? KD[n % 10] : '');
+  function phaseWord(age) {
+    const f = litFrac(age), wax = age < P / 2;
+    if (f < .03) return 'New moon';
+    if (f > .97) return 'Full moon';
+    const side = wax ? 'Waxing' : 'Waning';
+    if (f < .45) return side + ' crescent';
+    if (f <= .55) return wax ? 'First quarter' : 'Last quarter';
+    return side + ' gibbous';
+  }
+  function nameFor(age) {
+    const day = Math.floor(age) + 1;
+    if (age >= 6.4 && age <= 8.4) return { named: true, v: Q1 };
+    if (age >= 21.6 && age <= 23.6) return { named: true, v: Q3 };
+    if (day >= 29) return { named: true, v: NAMES[30] };
+    if (NAMES[day]) return { named: true, v: NAMES[day] };
+    return { named: false, v: [kanjiNum(day) + '日の月', 'day ' + day + ' of the lunar month', phaseWord(age) + '. No old name for this night.'] };
+  }
+
+  // ---- state ----
+  const atNine = d => { const x = new Date(d); x.setHours(21, 0, 0, 0); return x; };
+  const addDays = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return atNine(x); };
+  const fmtLong = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const fmtShort = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const tonight = atNine(new Date());
+  let selected = tonight;
+
+  function updateInfo() {
+    const age = ageAt(selected.getTime()), { v } = nameFor(age);
+    $('#kanji').textContent = v[0];
+    $('#reading').textContent = v[1];
+    $('#gloss').textContent = v[2];
+    $('#date').textContent = fmtLong(selected) + ' · 21:00' + (selected.getTime() === tonight.getTime() ? ' · tonight' : '');
+    $('#age').textContent = age.toFixed(1) + ' days';
+    $('#lit').textContent = Math.round(litFrac(age) * 100) + '% · ' + phaseWord(age).toLowerCase();
+    const toFull = ((P / 2 - age) % P + P) % P, toNew = P - age;
+    $('#full').textContent = toFull < .5 ? 'tonight' : fmtShort(new Date(selected.getTime() + toFull * DAY));
+    $('#new').textContent = toNew < .5 ? 'tonight' : fmtShort(new Date(selected.getTime() + toNew * DAY));
+  }
+
+  let stripStart = null;
+  const stripEl = $('#strip');
+  const smallImg = new ImageData(small.n, small.n);
+  function buildStrip() {
+    const start = addDays(selected, -Math.floor(ageAt(selected.getTime())));
+    if (!stripStart || start.getTime() !== stripStart.getTime()) {
+      stripStart = start;
+      stripEl.textContent = '';
+      for (let k = 0; k < 30; k++) {
+        const night = addDays(start, k), age = ageAt(night.getTime()), nm = nameFor(age);
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.ms = night.getTime();
+        if (nm.named) b.classList.add('named');
+        b.setAttribute('aria-label', fmtLong(night) + ', ' + nm.v[0] + ' ' + nm.v[1] + ', ' + Math.round(litFrac(age) * 100) + '% lit');
+        const c = document.createElement('canvas');
+        c.width = c.height = small.n;
+        shade(small, age, smallImg);
+        c.getContext('2d').putImageData(smallImg, 0, 0);
+        const lab = document.createElement('span');
+        lab.textContent = night.getDate() === 1 || k === 0 ? night.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : night.getDate();
+        const mark = document.createElement('span');
+        mark.className = 'mark';
+        b.append(c, lab, mark);
+        b.addEventListener('click', () => select(new Date(+b.dataset.ms)));
+        li.append(b);
+        stripEl.append(li);
+      }
+      const end = addDays(start, 29);
+      $('#monthLabel').textContent = ('Lunar month · ' + fmtShort(start) + ' – ' + fmtShort(end)).toUpperCase();
+    }
+    for (const b of stripEl.querySelectorAll('button')) {
+      if (+b.dataset.ms === selected.getTime()) {
+        b.setAttribute('aria-current', 'date');
+        b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      } else b.removeAttribute('aria-current');
+    }
+  }
+  function redrawStrip() { stripStart = null; buildStrip(); }
+
+  let anim = 0;
+  function tweenTo(ms, dur) {
+    cancelAnimationFrame(anim);
+    if (reduce || shownMs === undefined) { shownMs = ms; drawMoon(ageAt(ms)); return; }
+    const from = shownMs, t0 = performance.now();
+    const step = now => {
+      const u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      shownMs = from + (ms - from) * e;
+      drawMoon(ageAt(shownMs));
+      if (u < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  function select(d, dur = 700) {
+    selected = atNine(d);
+    updateInfo();
+    buildStrip();
+    tweenTo(selected.getTime(), dur);
+  }
+
+  $('#prev').addEventListener('click', () => select(addDays(selected, -1)));
+  $('#next').addEventListener('click', () => select(addDays(selected, 1)));
+  $('#tonight').addEventListener('click', () => select(tonight));
+  $('#traceBtn').addEventListener('click', e => {
+    const on = $('#stage').classList.toggle('tracing');
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowLeft') select(addDays(selected, -1));
+    if (e.key === 'ArrowRight') select(addDays(selected, 1));
+  });
+
+  function rethemed() { readTheme(); drawMoon(ageAt(shownMs)); redrawStrip(); }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rethemed);
+  new MutationObserver(rethemed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  addEventListener('resize', () => { sizeMoon(); sizeSky(); drawMoon(ageAt(shownMs)); });
+
+  // ---- start: the moon waxes from the last new moon up to tonight ----
+  readTheme();
+  sizeMoon();
+  sizeSky();
+  requestAnimationFrame(drawSky);
+  const age0 = ageAt(tonight.getTime());
+  shownMs = tonight.getTime() - (reduce ? 0 : Math.min(age0, 14) * DAY);
+  drawMoon(ageAt(shownMs));
+  select(tonight, 1800);
+})();
+</script>
